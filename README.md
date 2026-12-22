@@ -48,13 +48,13 @@ graph TD
 Unlike conventional deep Transformers and MLPs—which require distinct, non-shared weight matrices at every layer ($`\ell = 1, \dots, L`$) and rely on affine normalization layers (`LayerNorm` / `RMSNorm`) to prevent activation drift or explosion across depth—**Recursive Kirchhoff Networks** fold depth into an iterative fixed-point dynamical system governed by a **single shared resistive cell** $`\mathcal{F}_\theta`$:
 
 $$
-S^{(t)} = (1 - \eta)\, S^{(t-1)} + \eta\, \mathcal{F}_\theta\!\left(S^{(t-1)}\right), \qquad t = 1, \dots, L, \quad \eta \in (0, 1],
+S^{(t)} = (1 - \eta)\, S^{(t-1)} + \eta\, \mathcal{F}_\theta\left(S^{(t-1)}\right), \qquad t = 1, \dots, L, \quad \eta \in (0, 1],
 $$
 
 where the cell $`\mathcal{F}_\theta`$ is composed exclusively of linear projections, temperature-free **Kirchhoff Attention** ($`k = 1.5`$, no `Softmax`), and **Projective Slack-Branch Closure (`Grounded GKA`)** ($`k = 1.5`$, no `GELU`, no `LayerNorm`).
 
 **Why Weight-Tied Recursion Works Without `LayerNorm`:**
-1. **Strict Invariant Compact Set ($`\mathcal{L}_\infty`$-Contractivity):** Because every `Grounded GKA` node satisfies $`\|y\|_\infty < \gamma_N`$ identically for any input magnitude (Theorem 4), the convex damping update $`(1-\eta)S^{(t-1)} + \eta \mathcal{F}_\theta(S^{(t-1)})`$ maps the hypercube $`[-\gamma_N, \gamma_N]^D`$ strictly into itself at every recursive step $`t`$. Activation explosion is mathematically impossible even as $`L \to \infty`$, eliminating the need for `LayerNorm`.
+1. **Strict Invariant Compact Set ($`\mathcal{L}_\infty`$-Contractivity):** Because every `Grounded GKA` node satisfies $`\|y\|_\infty < \gamma_N`$ identically for any input magnitude (Theorem 4), the damped update rule maps the hypercube $`[-\gamma_N, \gamma_N]^D`$ strictly into itself at every recursive step $`t`$. Activation explosion is mathematically impossible even as $`L \to \infty`$, eliminating the need for `LayerNorm`.
 2. **Scale-Invariant Equilibrium Relaxation:** Unrolling the shared cell for $`L`$ steps corresponds to multi-step variational relaxation on a self-similar circuit, achieving the effective representational depth and impulse robustness of an $`L`$-layer Transformer while storing only **one** set of cell weights in memory ($`\mathcal{O}(1)`$ parameter scaling with depth).
 
 ---
@@ -73,6 +73,7 @@ Introducing dimensionless arc multipliers $`\lambda_i(f) = (F / f_i)^{k-1}`$ and
 $$
 \mathcal{D}_k(P; \lambda, c) = \frac{1}{k} \sum_{i=1}^N \lambda_i c_i P_i^k \longrightarrow \min_{P \in \Delta_{N-1}} \quad (k > 1).
 $$
+
 ---
 
 ### Theorem 1: Scale-Invariant Equilibrium & Temperature-Free Tsallis Duality
@@ -87,7 +88,7 @@ $$
 2. **Exact Positive Scale Invariance (Zero-Degree Homogeneity):** For any positive rescaling $`\alpha > 0`$:
 
 $$
-P^*(\alpha c; \lambda, k) \equiv P^*(c; \lambda, k).
+P^{*}(\alpha c; \lambda, k) \equiv P^{*}(c; \lambda, k).
 $$
 
 3. **Non-Degenerate Zero-Temperature Tsallis Limit:** $`\mathcal{D}_k(P; \lambda, c)`$ corresponds to the zero-temperature limit ($`T \to 0^+`$) of non-extensive Tsallis free energy $`F_q(P) = \sum_i \tilde{c}_i P_i - T \frac{1 - \sum_i P_i^q}{q - 1}`$ with non-extensivity index $`q = 2 - k`$. Unlike the Boltzmann limit ($`q \to 1, T \to 0^+`$), which collapses discontinuously onto `argmax`, multiplicative coupling preserves a smooth, strictly interior equilibrium $`P^* \in \mathrm{int}(\Delta_{N-1})`$ with zero temperature parameters.
