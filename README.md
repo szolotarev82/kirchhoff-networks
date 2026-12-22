@@ -1,3 +1,4 @@
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25535708.svg)](https://doi.org/10.5281/zenodo.25535708)
 # Kirchhoff Networks: A Unified Variational Theory of Neural and Network Systems (`kirchhoff-networks`)
 
 **Author:** Sergei Zolotarev (ORCID: `0009-0007-6118-9440`) · **Date:** December 2026 · **License:** MIT  
