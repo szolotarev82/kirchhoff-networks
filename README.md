@@ -9,46 +9,14 @@
 
 For seven decades, both convex network flow optimization and deep neural network architectures have relied on **additive Boltzmann–Gibbs thermodynamics** ($`\text{Energy} + T \cdot \text{Entropy}`$). This additive coupling inevitably introduces exponential operators (`Softmax`, `Sinkhorn`), dimensional temperature hyperparameters ($`T`$), and catastrophic scale sensitivity (vanishing gradients, dead neurons, activation outliers, and low-bit quantization collapse).
 
-This repository formalizes **Variational Kirchhoff–Beckmann Mechanics** and introduces **Kirchhoff Networks**—a unified, temperature-free variational framework that replaces additive entropic penalties with **multiplicative dissipative co-energy** on resistive circuits. The exact same scale-invariant unit-current circuit operator repeats fractally across every level of hierarchy (Cluster/MoE $`\to`$ Token Attention $`\to`$ Neuron Group) and can be looped recursively without `LayerNorm`:
-
-```mermaid
-graph TD
-    subgraph Macro ["Macro Level: Cluster / Sparse MoE (I = 1)"]
-        In[Input Stream x] --> Norm1["z = x / RMS(x)"]
-        Norm1 --> K_MoE{"Kirchhoff Node (k = 2, multipliers λ_e)"}
-        K_MoE -->|P_1*| Exp1[Expert 1]
-        K_MoE -->|P_E*| ExpE[Expert E]
-        K_MoE -->|P_0*| Sink1((Slack Sink G_0))
-    end
-
-    subgraph Meso ["Meso Level: Within Expert / Attention (I = 1)"]
-        Exp1 --> Norm2["z = x / RMS(x)"]
-        Norm2 --> K_Att{"Kirchhoff Node (k = 1.5, G = c⁻²)"}
-        K_Att -->|P_1*| Tok1[Token 1]
-        K_Att -->|P_T*| TokT[Token T]
-        K_Att -->|P_0*| Sink2((Slack Sink G_0))
-    end
-
-    subgraph Micro ["Micro Level: Within Token / Grounded GKA (I = 1)"]
-        Tok1 --> Norm3["z = x / RMS(x)"]
-        Norm3 --> K_GKA{"Kirchhoff Node (k = 1.5, group N_l)"}
-        K_GKA -->|P_1*| N1[Neuron 1]
-        K_GKA -->|P_N*| NN[Neuron N_l]
-        K_GKA -->|P_0*| Sink3((Slack Sink G_0))
-    end
-
-    N1 --> Mix["Linear Mixing W"]
-    NN --> Mix
-    Mix -->|Unrolled L recursive steps| Out[Output y]
-    Mix -.->|Self-Similar Recursive Feedback| In
-```
+This repository formalizes **Variational Kirchhoff–Beckmann Mechanics** and introduces **Kirchhoff Networks**—a unified, temperature-free variational framework that replaces additive entropic penalties with **multiplicative dissipative co-energy** on resistive circuits. The exact same scale-invariant unit-current circuit operator repeats fractally across every level of hierarchy (Cluster/MoE $`\to`$ Token Attention $`\to`$ Neuron Group) and can be looped recursively without `LayerNorm`.
 
 ### Self-Similar Recursive Kirchhoff Architecture (Weight-Tied Equilibrium Unrolling)
 
 Unlike conventional deep Transformers and MLPs—which require distinct, non-shared weight matrices at every layer ($`\ell = 1, \dots, L`$) and rely on affine normalization layers (`LayerNorm` / `RMSNorm`) to prevent activation drift or explosion across depth—**Recursive Kirchhoff Networks** fold depth into an iterative fixed-point dynamical system governed by a **single shared resistive cell** $`\mathcal{F}_\theta`$:
 
 $$
-S^{(t)} = (1 - \eta)\, S^{(t-1)} + \eta\, \mathcal{F}_\theta\left(S^{(t-1)}\right), \qquad t = 1, \dots, L, \quad \eta \in (0, 1],
+S^{(t)} = (1 - \eta) S^{(t-1)} + \eta \mathcal{F}_\theta(S^{(t-1)}), \qquad t = 1, \dots, L, \quad \eta \in (0, 1],
 $$
 
 where the cell $`\mathcal{F}_\theta`$ is composed exclusively of linear projections, temperature-free **Kirchhoff Attention** ($`k = 1.5`$, no `Softmax`), and **Projective Slack-Branch Closure (`Grounded GKA`)** ($`k = 1.5`$, no `GELU`, no `LayerNorm`).
@@ -88,10 +56,10 @@ $$
 2. **Exact Positive Scale Invariance (Zero-Degree Homogeneity):** For any positive rescaling $`\alpha > 0`$:
 
 $$
-P^{*}(\alpha c; \lambda, k) \equiv P^{*}(c; \lambda, k).
+P^{\ast}(\alpha c; \lambda, k) \equiv P^{\ast}(c; \lambda, k).
 $$
 
-3. **Non-Degenerate Zero-Temperature Tsallis Limit:** $`\mathcal{D}_k(P; \lambda, c)`$ corresponds to the zero-temperature limit ($`T \to 0^+`$) of non-extensive Tsallis free energy $`F_q(P) = \sum_i \tilde{c}_i P_i - T \frac{1 - \sum_i P_i^q}{q - 1}`$ with non-extensivity index $`q = 2 - k`$. Unlike the Boltzmann limit ($`q \to 1, T \to 0^+`$), which collapses discontinuously onto `argmax`, multiplicative coupling preserves a smooth, strictly interior equilibrium $`P^* \in \mathrm{int}(\Delta_{N-1})`$ with zero temperature parameters.
+3. **Non-Degenerate Zero-Temperature Tsallis Limit:** $`\mathcal{D}_k(P; \lambda, c)`$ corresponds to the zero-temperature limit ($`T \to 0^+`$) of non-extensive Tsallis free energy $`F_q(P) = \sum_i \tilde{c}_i P_i - T (1 - \sum_i P_i^q) / (q - 1)`$ with non-extensivity index $`q = 2 - k`$. Unlike the Boltzmann limit ($`q \to 1, T \to 0^+`$), which collapses discontinuously onto `argmax`, multiplicative coupling preserves a smooth, strictly interior equilibrium $`P^{\ast} \in \mathrm{int}(\Delta_{N-1})`$ with zero temperature parameters.
 
 ---
 
@@ -119,20 +87,20 @@ $$
 Consider a layer group of $`N_\ell`$ neurons with RMS-normalized input $`z_g = x_g / \mathrm{RMS}(x_g) \in \mathbb{R}^{N_\ell}`$, semantic branch resistances $`c_j(z_j) = \mathrm{softplus}(-z_j) + \delta`$, and an **$`(N_\ell + 1)`$-th synthetic ground (slack) branch** $`e_0`$ with learnable dimensionless conductance $`G_0 > 0`$. In the canonical neural regime $`k = 1.5`$ ($`G_j = c_j^{-2}`$) with variance-calibrated output scale $`\gamma_{N_\ell} > 0`$:
 
 $$
-y_j(x_g) = \gamma_{N_\ell} P_j^{*}(z_g), \qquad P_j^{*}(z_g) = \frac{G_j(z_j)}{G_0 + \sum_{m=1}^{N_\ell} G_m(z_m)}, \qquad j = 1, \dots, N_\ell.
+y_j(x_g) = \gamma_{N_\ell} P_j^{\ast}(z_g), \qquad P_j^{\ast}(z_g) = \frac{G_j(z_j)}{G_0 + \sum_{m=1}^{N_\ell} G_m(z_m)}, \qquad j = 1, \dots, N_\ell.
 $$
 
 1. **Exact Scale Invariance & Bounded Amplitude:** $`y(\alpha x_g) \equiv y(x_g)`$ for all $`\alpha > 0`$, and $`\|y(x_g)\|_\infty < \gamma_{N_\ell}`$.
-2. **True Inactive Noise Suppression:** When all group logits are strongly negative ($`z_j \to -\infty`$), working outputs vanish quadratically as $`y_j = \mathcal{O}(|z_j|^{-2})`$ while excess current drains into the slack branch ($`P_0^* \to 1`$), eliminating the $`1/N`$ background noise floor of ungrounded groups.
-3. **Closed-Form Non-Vanishing Jacobian:** Given upstream loss gradients $`g_j = \partial \mathcal{L} / \partial P_j^*`$ (with $`g_0 \equiv 0`$), the exact backward gradients are:
+2. **True Inactive Noise Suppression:** When all group logits are strongly negative ($`z_j \to -\infty`$), working outputs vanish quadratically as $`y_j = \mathcal{O}(|z_j|^{-2})`$ while excess current drains into the slack branch ($`P_0^{\ast} \to 1`$), eliminating the $`1/N`$ background noise floor of ungrounded groups.
+3. **Closed-Form Non-Vanishing Jacobian:** Given upstream loss gradients $`g_j = \partial \mathcal{L} / \partial P_j^{\ast}`$ (with $`g_0 \equiv 0`$), the exact backward gradients are:
 
 $$
-\frac{\partial \mathcal{L}}{\partial z_i} = \frac{2\,\sigma(-z_i)}{c_i(z_i)} \, P_i^* \left( g_i - \sum_{m=1}^{N_\ell} P_m^* g_m \right), \qquad \frac{\partial \mathcal{L}}{\partial \ln G_0} = -P_0^* \sum_{m=1}^{N_\ell} P_m^* g_m,
+\frac{\partial \mathcal{L}}{\partial z_i} = \frac{2\,\sigma(-z_i)}{c_i(z_i)} \, P_i^{\ast} \left( g_i - \sum_{m=1}^{N_\ell} P_m^{\ast} g_m \right), \qquad \frac{\partial \mathcal{L}}{\partial \ln G_0} = -P_0^{\ast} \sum_{m=1}^{N_\ell} P_m^{\ast} g_m,
 $$
 
-decaying algebraically as $`\mathcal{O}(|z_i|^{-3})`$ with **zero dead neurons** anywhere on $`\mathbb{R}^{N_\ell}`$.
+   decaying algebraically as $`\mathcal{O}(|z_i|^{-3})`$ with **zero dead neurons** anywhere on $`\mathbb{R}^{N_\ell}`$.
 
-4. **Unification of Classical Activations:** `Hardmax` ($`k \to 1^+, G_0 \to 0^+`$), `Sigmoid` ($`N_\ell = 1, G_0 = 1`$), `ReLU` (ideal Kirchhoff diode $`N_\ell = 1`$ in the infinite-sink limit $`G_0 \to +\infty`$), and `GELU / Swish` ($`y(z) = z \cdot P_1^*(z)`$) all arise as special or limiting cases of this single Kirchhoff circuit.
+4. **Unification of Classical Activations:** `Hardmax` ($`k \to 1^+, G_0 \to 0^+`$), `Sigmoid` ($`N_\ell = 1, G_0 = 1`$), `ReLU` (ideal Kirchhoff diode $`N_\ell = 1`$ in the infinite-sink limit $`G_0 \to +\infty`$), and `GELU / Swish` ($`y(z) = z \cdot P_1^{\ast}(z)`$) all arise as special or limiting cases of this single Kirchhoff circuit.
 
 ## 3. Reproducible Benchmark Results (`benchmark_all.py`)
 
