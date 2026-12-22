@@ -119,7 +119,7 @@ $$
 Consider a layer group of $`N_\ell`$ neurons with RMS-normalized input $`z_g = x_g / \mathrm{RMS}(x_g) \in \mathbb{R}^{N_\ell}`$, semantic branch resistances $`c_j(z_j) = \mathrm{softplus}(-z_j) + \delta`$, and an **$`(N_\ell + 1)`$-th synthetic ground (slack) branch** $`e_0`$ with learnable dimensionless conductance $`G_0 > 0`$. In the canonical neural regime $`k = 1.5`$ ($`G_j = c_j^{-2}`$) with variance-calibrated output scale $`\gamma_{N_\ell} > 0`$:
 
 $$
-y_j(x_g) = \gamma_{N_\ell} P_j^*(z_g), \qquad P_j^*(z_g) = \frac{G_j(z_j)}{G_0 + \sum_{m=1}^{N_\ell} G_m(z_m)}, \qquad j = 1, \dots, N_\ell.
+y_j(x_g) = \gamma_{N_\ell} P_j^{*}(z_g), \qquad P_j^{*}(z_g) = \frac{G_j(z_j)}{G_0 + \sum_{m=1}^{N_\ell} G_m(z_m)}, \qquad j = 1, \dots, N_\ell.
 $$
 
 1. **Exact Scale Invariance & Bounded Amplitude:** $`y(\alpha x_g) \equiv y(x_g)`$ for all $`\alpha > 0`$, and $`\|y(x_g)\|_\infty < \gamma_{N_\ell}`$.
