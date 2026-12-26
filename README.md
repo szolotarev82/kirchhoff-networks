@@ -1,5 +1,8 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25535708.svg)](https://doi.org/10.5281/zenodo.25535708)
 # Kirchhoff Networks: A Unified Variational Theory of Neural and Network Systems (`kirchhoff-networks`)
+> **Update (Generalization to Continuous-Time Field Theory):** This work has been extended into a unified variational circuit framework (**`K-Nets`: `K-Field` $\to$ `K-Tree` $\to$ `K-Flat`**) featuring $\mathcal{O}(T)$ Kron-reduced sequence routing, continuous capacitive memory, and backprop-free local learning (`EqProp`).  
+> * **New Code & Colab Benchmarks:** [https://github.com/szolotarev82/K-Nets](https://github.com/szolotarev82/K-Nets)  
+> * **Full Paper (Version 3.0):** [doi.org/10.5281/zenodo.25654471](https://doi.org/10.5281/zenodo.25654471)
 
 **Author:** Sergei Zolotarev (ORCID: `0009-0007-6118-9440`) · **Date:** December 2026 · **License:** MIT  
 **Priority & Core Contributions:** This repository establishes the formal definitions, closed-form theorems, and reference implementation for **Variational Kirchhoff–Beckmann Mechanics**, **Projective Slack-Branch Closure (`Grounded GKA`)**, **Universal Geodesic Curvature Matching**, and **Weight-Tied Recursive Kirchhoff Networks** without `Softmax`, `GELU`, or `LayerNorm`.
